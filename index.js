@@ -158,18 +158,24 @@ function dashboard(){
 
 function choiceDash(){
   rl.question("Pilihan kamu :", (answer)=>{
-    if(answer == "1"){
-      menu()
-    }else if(answer == "2"){
-      cart()
-    }else if(answer == "3"){
-      riwayat()
-    }else if(answer == "4"){
-      console.log("Terima Kasih")
-      rl.close()
-    }else{
-      console.log("Pilihan Tidak Ada")
-      choiceDash()
+    switch (answer) {
+      case  "1":
+        menu()
+        break;
+      case  "2":
+        cart()
+        break;
+      case  "3":
+        riwayat()
+        break;
+      case  "4":
+        console.log("Terima kasih")
+        rl.close()
+        break;
+      default:
+        console.log("Pilihan tidak ada")
+        choiceDash()
+        break;
     }
   })
 }
@@ -282,6 +288,7 @@ function cart(){
     console.log("Quantity :" + jumlah)
     console.log(" ")
     console.log("Subtotal :" + subtotal)
+    console.log("----------------------")
   })
   console.log("1. Keluar")
   console.log("=======================")
