@@ -142,242 +142,288 @@ const listMenu = [
   },
 ]
 const myCart = []
-const myRiwayat = []
+const myHistory = []
 
-function dashboard(){
-  console.log("============ SELAMAT DATANG ============")
-  const dash = ["1. Menu", "2. Keranjang", "3. Riwayat", "4. Keluar"]
-  console.log("=== Pilih Menu ===")
-  dash.forEach((item)=>{
-      console.log(item)
-      console.log("========================")
-
-  })
-  choiceDash()
-
-
-function choiceDash(){
-  rl.question("Pilihan kamu :", (answer)=>{
-    switch (answer) {
-      case  "1":
-        menu()
-        break;
-      case  "2":
-        cart()
-        break;
-      case  "3":
-        riwayat()
-        break;
-      case  "4":
-        console.log("Terima kasih")
-        rl.close()
-        break;
-      default:
-        console.log("Pilihan tidak ada")
-        choiceDash()
-        break;
-    }
-  })
+function input(pertanyaan){
+    return new Promise((resolve) => {
+        rl.question(pertanyaan, (jawaban)=>{
+            resolve(jawaban)
+        })
+    })
 }
 
-function menu(){
-  console.log("========================")
-  console.log("=== Choice Category ===")
-  for(let i = 0; i < listMenu.length; i++){
-    console.log(listMenu[i].category)
-    console.log("========================")
-  }
-  rl.question("Pilihan kategori: ", (answer) =>{
+async function menu(){
+    console.log(" ========================================")
+    console.log("|                 MENU                   |")
+    console.log(" ========================================")
+    for(let i = 0; i < listMenu.length; i++){
+        console.log("|"+listMenu[i].category.padEnd(40)+"|")
+    }
+    console.log(" ========================================")
+    const answer =  await input("Pilih menu: ")
     const choice = Number(answer)
-    if(!Number.isInteger(choice) || choice < 1 || choice > listMenu.length){
-      console.log("Kategori tidak ada")
-      console.log("========================")
-      menu()
-      return
-    }
-    const menuChoice = listMenu[choice - 1]
-    console.log("=== Choice Menu ===")
-    for(let i = 0; i < menuChoice.menu.length; i++){
-      console.log(menuChoice.menu[i].name + " --- " +"Rp. "+ menuChoice.menu[i].price)
-      console.log("========================")
-    }
-    rl.question("Pilih Makanan: ", (answerMenu) =>{
-      const choiceMenu = Number(answerMenu)
-      console.log("========================")
-      if(!Number.isInteger(choiceMenu) || choiceMenu < 1 || choiceMenu > menuChoice.menu.length){
-      console.log("Menu tidak ada")
-      menu()
-      return
-    }
-    const makanan = menuChoice.menu[choiceMenu - 1]
-    rl.question("Masukkan jumlah: ", (answerQuan)=>{
-    const qty = Number(answerQuan)
-    console.log("========================")
-    if(!Number.isInteger(qty) || qty < 1 ){
-      console.log("Masukkan minimal 1")
-      return
-    }
-    const order = {
-      menu : makanan,
-      jumlah : qty,
-      subtotal : makanan.price * qty
-    }
-    myCart.push(order)
+        if(!Number.isInteger(choice) || choice < 1 || choice > listMenu.length){
+            console.log("Kategori tidak ada")
+            menu()
+            return
+        }
 
-    function afterOrder (){
-    console.log("Pesanan kamu sudah masuk ke keranjang")
-    console.log("========================")
-    console.log("1. kembali ke dashboard")
-    console.log("========================")
-    console.log("2. ke keranjang")
-    console.log("========================")
-    console.log("3. Pesan lagi")
-    console.log("========================")
+        const menuChoice = listMenu[choice - 1]
+        console.log(" ========================================")
+        console.log("|              CHOICE MENU               |")
+        console.log(" ========================================")
+        let i = 0
+        while (i < menuChoice.menu.length) {
+          console.log(menuChoice.menu[i].name + " --- " +"Rp. "+ menuChoice.menu[i].price)
+          i++
+        }
+        
+        console.log(" ========================================")
 
-    rl.question("Pilih Menu: ", (answerDash)=>{
-      const ch = Number(answerDash)
-      if(ch == "1"){
-        dashboard()
-      } else if(ch == "2"){
-        cart()
-      } else if(ch == "3"){
-        menu()
-      } else{
-        console.log("Pilihan tidak ada. Masukkan pilihan yg sesuai!")
-        afterOrder()
-        return
-      }
-    })
-    }
-    afterOrder()
-  })
-    })
-  })
+        const pilihan = Number(await input("Pilih menu: "))
+        console.log(" ========================================")
+        const pilihMenu = menuChoice.menu[pilihan - 1]
+        if(!Number.isInteger(pilihan) || pilihan < 1 || pilihan > menuChoice.menu.length){
+            console.log("Menu tidak ada")
+            await menu()
+            return
+        }
+        const qty = Number(await input("Pilih jumlah: "))
+        console.log(" ========================================")
+
+        if(!Number.isInteger(qty) || qty < 1 ){
+            console.log("Masukkan minimal 1")
+            return
+        }
+
+        const orders = {
+            order : pilihMenu,
+            jumlah : qty,
+            subtotal : pilihMenu.price * qty
+        }
+        myCart.push(orders)
+
+        console.log("Pesanan kamu sudah masuk ke keranjang")
+        await afterOrder()
+
 }
 
-function cart(){
-  console.log("============ CART ============")
-  const cartNew = myCart
-  if(cartNew.length === 0){
-    console.log("=======================")
-    console.log("==== Cart is empty ====")
-    console.log(" ")
-    console.log("1. Keluar")
-    console.log("=======================")
-    console.log("2. Dashboard")
-    console.log("=======================")
-    rl.question("Pilih Menu: ", (answerDash)=>{
-        const ch = Number(answerDash)
-        if(ch == "1"){
-          console.log("Terima Kasih")
-          rl.close()
-        } else if(ch == "2"){
-          dashboard()
-        } else{
-          console.log("Pilihan tidak ada. Masukkan pilihan yg sesuai!")
-          return
-        }
-      })
+async function afterOrder(){
+  
+    console.log("  ====================== ")
+    console.log(" |         MENU         │")
+    console.log(" |======================|")
+    console.log(" │  1. Dashboard        │")
+    console.log(" │  2. Cart             │")
+    console.log(" │  3. Order again      │")
+    console.log("  ====================== ")
+
+    const answer = await input("Pilihan kamu: ")
+    const choice = Number(answer)
+    switch (choice) {
+        case 1:
+            return await dash()
+        case 2:
+            return await cart()
+        case 3:
+            return await menu()
+        default:
+            console.log("Pilihan tidak ada")
+            return await afterOrder()
+    }
+
+}
+
+async function cart(){
+    console.log("=========== CART ==========")
+    const cartNew = myCart
+    if(cartNew.length === 0){
+
+        console.log("  ==== CART IS EMPTY === ")
+        console.log(" ")
+        console.log("  ====================== ")
+        console.log(" |         MENU         │")
+        console.log(" |======================|")
+        console.log(" │  1. Order            │")
+        console.log(" │  2. Dashboard        │")
+        console.log("  ====================== ")
+        const answer  = await input("Pilihan kamu: ")
+        const choice = Number(answer)
+        if(choice == 1){
+              await menu()
+            } else if(answer == 2){
+              await dash()
+            } else{
+              console.log("Pilihan tidak ada. Masukkan pilihan yg sesuai!")
+              await cart()
+              return
+            }
+        return
+    }
+    cartNew.forEach(({order, jumlah, subtotal}) => {
+      console.log("  ============================")
+      console.log(" |         ORDER LIST         │")
+      console.log(" |============================|")
+      console.log(" |"+"Nama :" + order.name)
+      console.log(" |"+"Price :" + order.price)
+      console.log(" |"+"Quantity :" + jumlah)
+      console.log(" |"+"Subtotal :" + subtotal)
+      console.log("  ============================ ")
+    })
+    await afterCart()
+}
+
+async function afterCart(){
+  console.log("  ====================== ");
+  console.log(" |         MENU         │");
+  console.log(" |======================|");
+  console.log(" │  1. Dashboard        │");
+  console.log(" │  2. Pesan lagi       │");
+  console.log(" │  3. Checkout         │");
+  console.log("  ====================== ");
+
+  const answer = await input("Pilihan kamu: ")
+  const choice = Number(answer)
+
+  if(choice == 1){
+    await dash()
+  }else if(choice == 2){
+    await menu()
+  }else if(choice == 3){
+    await checkOut() 
+  }else{
+    console.log("Pilihan tidak ada. Masukkan pilihan yg sesuai!")
+    await afterCart()
     return
   }
-  cartNew.forEach(({menu, jumlah, subtotal}) => {
-    console.log("Nama :" + menu.name)
-    console.log(" ")
-    console.log("Price :" + menu.price)
-    console.log(" ")
-    console.log("Quantity :" + jumlah)
-    console.log(" ")
-    console.log("Subtotal :" + subtotal)
-    console.log("----------------------")
-  })
-  console.log("1. Keluar")
-  console.log("=======================")
-  console.log("2. Dashboard")
-  console.log("=======================")
-  console.log("3. Pesan lagi")
-  console.log("=======================")
-  console.log("4. Checkout")
-  console.log("=======================")
-  rl.question("Pilih Menu: ", (answerDash)=>{
-      const ch = Number(answerDash)
-      if(ch == "1"){
-        console.log("Terima Kasih")
-        rl.close()
-      } else if(ch == "2"){
-        dashboard()
-      } else if(ch == "3"){
-        menu()
-      } else if(ch == "4"){
-        const cartNew = myCart
-        const totalPembayaran = cartNew.reduce((total, item)=>{
-          return total + item.subtotal
-        }, 0)
-        const transaksi = {
-          tanggal : new Date(),
-          order : [...cartNew],
-          total : totalPembayaran,
-        }
-        myRiwayat.push(transaksi)
-        myCart.length = 0
-        console.log("=======================")
-        console.log("Checkout Berhasil")
-        dashboard()
-      } else{
-        console.log("Pilihan tidak ada. Masukkan pilihan yg sesuai!")
-        return
+  return
+}
+
+async function checkOut(){
+ try {
+    const cartNew = myCart
+
+    if(cartNew.length === 0){
+        throw new Error("Keranjang masih kosong!")
+    }
+
+    const totalPembayaran = cartNew.reduce((total, item)=>{
+        return total + item.subtotal
+    }, 0)
+    const transaksi = {
+        tanggal : new Date(), 
+        order : [...cartNew],
+        total : totalPembayaran,
+        status: "Belum bayar"
+    }
+    myHistory.push(transaksi)
+    myCart.length = 0
+    console.log(" =======================")
+    console.log("|   Checkout Berhasil   |")
+    console.log(" =======================")
+    await dash()
+  
+ } catch (error) {
+    console.log("Checkout gagal: ", error.message)
+ }
+}
+
+async function history(){
+  console.log("  ====      CART     === ")
+
+  const historyNew = myHistory
+  if(historyNew.length === 0){
+      console.log("  ==== CART IS EMPTY === ")
+      console.log(" ")
+      console.log("  ====================== ")
+      console.log(" |         MENU         │")
+      console.log(" |======================|")
+      console.log(" │  1. Order            │")
+      console.log(" │  2. Dashboard        │")
+      console.log("  ====================== ")
+      const answer = await input("Pilihan kamu: ")
+      const choice = Number(answer)
+      if(choice == 1){
+        await menu()
+      }else{
+        await dash()
       }
+  }
+  historyNew.forEach((transaksi, index) => {
+    console.log("  ================================")
+    console.log(` |       TRANSAKSI #${index + 1}       |`)
+    console.log(" |================================|")
+
+    transaksi.order.forEach(({order, jumlah, subtotal}) => {
+        console.log(" | Nama     : " + order.name)
+        console.log(" | Harga    : Rp " + order.price)
+        console.log(" | Jumlah   : " + jumlah)
+        console.log(" | Subtotal : Rp " + subtotal)
+        console.log(" |--------------------------------|")
     })
+    console.log(" | Total    : Rp " + transaksi.total)
+    console.log(" | Status   : " + transaksi.status)
+    console.log("  ================================")
+  })
+  console.log("  ====================== ")
+  console.log(" |         MENU         │")
+  console.log(" |======================|")
+  console.log(" │  1. Dashboard        │")
+  console.log(" │  2. Order            │")
+  console.log("  ====================== ")
+  const answer = await input("Pilihan kamu: ")
+  const ch = Number(answer)
+  if(ch == "1"){
+    await dash()
+  } else if(ch == "2"){
+    await menu()
+  } else{
+    console.log("Pilihan tidak ada. Masukkan pilihan yg sesuai!")
+    await history()
+    return
+  }
   
 }
 
-function riwayat(){
-  console.log("============ RIWAYAT TRANSAKSI ============")
-  const riwayatNew = myRiwayat
-  if(riwayatNew.length === 0){
-    console.log("Riwayat is empty")
-    console.log("1. Keluar")
-    console.log("2. Dashboard")
-    rl.question("Pilih Menu: ", (answerDash)=>{
-        const ch = Number(answerDash)
-        if(ch == "1"){
-          console.log("Terima Kasih")
-          rl.close()
-        } else if(ch == "2"){
-          dashboard()
-        } else{
-          console.log("Pilihan tidak ada. Masukkan pilihan yg sesuai!")
-          return
-        }
-      })
-    return
-  }
-  riwayatNew.forEach((transaksi) =>{
-    console.log("Tanggal", transaksi.tanggal)
+async function dash(){
+    console.log(" =========== SELAMAT DATANG =============");
+    console.log("|                                        |");
+    console.log("|              MENU UTAMA                |");
+    console.log(" ========================================");
 
-    transaksi.order.forEach(({ menu, jumlah, subtotal }) => {
-    console.log("Nama:", menu.name)
-    console.log("Harga:", menu.price)
-    console.log("Jumlah:", jumlah)
-    console.log("Subtotal:", subtotal)
-})
-    console.log("Total", transaksi.total)
-    console.log("Status", transaksi.status)
-  })
-  console.log("1. kembali ke dashboard")
-  console.log("2. Keluar")
-  rl.question("Pilih Menu: ", (answerDash)=>{
-        const ch = Number(answerDash)
-        if(ch == "1"){
-          dashboard()
-        } else if(ch == "2"){
-          console.log("Terima Kasih")
-          rl.close()
-        } else{
-          console.log("Pilihan tidak ada. Masukkan pilihan yg sesuai!")
-          return
-        }
-  })
-}
+    const dash = [
+        "1. Menu",
+        "2. Keranjang",
+        "3. Riwayat",
+        "4. Keluar"
+    ];
 
+    dash.forEach((item) => {
+        console.log("║  " + item.padEnd(38) + "║");
+    });
+
+    console.log(" ========================================");
+
+    const choice = await input("Pilih menu: ");
+
+    switch (choice) {
+        case "1":
+            await menu();
+            break;
+        case "2":
+            await cart();
+            break;
+        case "3":
+            await history();
+            break;
+        case "4":
+            console.log("Terima kasih sudah berkunjung!");
+            rl.close();
+            break;
+        default:
+            console.log("Pilihan tidak tersedia!");
+            await dash();
+            break;
+    }
 }
-dashboard()
+dash()
