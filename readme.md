@@ -47,30 +47,25 @@ Aplikasi pemesanan makanan menggunakan CLI
 
 ```mermaid
 
-
 flowchart TB
 
 start((START))
 tampilkan-dash[/1. MENU 2. CART 3. RIWAYAT 4. KELUAR/]
 input-menu[/PILIH:/]
-
 pilih-dash-menu{1?}
 pilih-dash-cart{2?}
 pilih-dash-riwayat{3?}
 pilih-dash-keluar{4?}
-
 kategori[/KATEGORI/]
 pilih-kategori[/PILIH KATEGORI:/]
 menu[/TAMPILKAN DAFTAR MENU/]
 pilih-menu[/PILIH MENU:/]
 input-jumlah[/JUMLAH:/]
 output-pesan-menu[/PESANAN MASUK CART/]
-
 tampilkan-pilihan-menu[/1. DASHBOARD 2. CART 3. ORDER AGAIN/]
 pilih-menu-1{1?}
 pilih-menu-2{2?}
 pilih-menu-3{3?}
-
 tampilkan-cart[/TAMPILKAN DAFTAR CART/]
 cart-kosong{CART KOSONG?}
 pesan-cart-kosong[/CART KOSONG/]
@@ -78,82 +73,67 @@ pilihan-cart[/1. DASHBOARD 2. PESAN LAGI 3. CHECKOUT/]
 pilih-cart-1{1?}
 pilih-cart-2{2?}
 pilih-cart-3{3?}
-
 checkout[PROSES CHECKOUT]
 simpan-history[SIMPAN PESANAN KE HISTORY]
 kosongkan-cart[KOSONGKAN CART]
 pesan-checkout[/CHECKOUT BERHASIL/]
-
 tampilkan-history[/TAMPILKAN RIWAYAT ORDER/]
 history-kosong{HISTORY KOSONG?}
 pesan-history-kosong[/HISTORY KOSONG/]
 pilihan-history[/1. DASHBOARD 2. PESAN/]
 pilih-history-1{1?}
 pilih-history-2{2?}
-
 pesan-terimakasih[/TERIMA KASIH/]
 selesai((END))
 
-start --> tampilkan-dash
-tampilkan-dash --> input-menu
-input-menu --> pilih-dash-menu
-
-pilih-dash-menu -->|1| kategori
-pilih-dash-menu -->|Selain 1| pilih-dash-cart
-
-pilih-dash-cart -->|2| tampilkan-cart
-pilih-dash-cart -->|Selain 2| pilih-dash-riwayat
-
-pilih-dash-riwayat -->|3| tampilkan-history
-pilih-dash-riwayat -->|Selain 3| pilih-dash-keluar
-
-pilih-dash-keluar -->|4| pesan-terimakasih
-pilih-dash-keluar -->|Selain 4| tampilkan-dash
-pesan-terimakasih --> selesai
-
-kategori --> pilih-kategori
-pilih-kategori --> menu
-menu --> pilih-menu
-pilih-menu --> input-jumlah
-input-jumlah --> output-pesan-menu
-output-pesan-menu --> tampilkan-pilihan-menu
-
-tampilkan-pilihan-menu --> pilih-menu-1
-pilih-menu-1 -->|1| tampilkan-dash
-pilih-menu-1 -->|Selain 1| pilih-menu-2
-pilih-menu-2 -->|2| tampilkan-cart
-pilih-menu-2 -->|Selain 2| pilih-menu-3
-pilih-menu-3 -->|3| kategori
-pilih-menu-3 -->|Selain 3| tampilkan-dash
-
-tampilkan-cart --> cart-kosong
-cart-kosong -->|Ya| pesan-cart-kosong
-cart-kosong -->|Tidak| pilihan-cart
-pesan-cart-kosong --> pilihan-cart
-
-pilihan-cart --> pilih-cart-1
-pilih-cart-1 -->|1| tampilkan-dash
-pilih-cart-1 -->|Selain 1| pilih-cart-2
-pilih-cart-2 -->|2| kategori
-pilih-cart-2 -->|Selain 2| pilih-cart-3
-pilih-cart-3 -->|3| checkout
-pilih-cart-3 -->|Selain 3| tampilkan-cart
-
-checkout --> simpan-history
-simpan-history --> kosongkan-cart
-kosongkan-cart --> pesan-checkout
-pesan-checkout --> tampilkan-dash
-
-tampilkan-history --> history-kosong
-history-kosong -->|Ya| pesan-history-kosong
-history-kosong -->|Tidak| pilihan-history
-pesan-history-kosong --> pilihan-history
-
-pilihan-history --> pilih-history-1
-pilih-history-1 -->|1| tampilkan-dash
-pilih-history-1 -->|Selain 1| pilih-history-2
-pilih-history-2 -->|2| kategori
-pilih-history-2 -->|Selain 2| tampilkan-dash
-
+start-->tampilkan-dash
+tampilkan-dash-->input-menu
+input-menu-->pilih-dash-menu
+pilih-dash-menu--TRUE-->kategori
+pilih-dash-menu--FALSE-->pilih-dash-cart
+pilih-dash-cart--TRUE-->tampilkan-cart
+pilih-dash-cart--FALSE-->pilih-dash-riwayat
+pilih-dash-riwayat--TRUE-->tampilkan-history
+pilih-dash-riwayat--FALSE-->pilih-dash-keluar
+pilih-dash-keluar--TRUE-->pesan-terimakasih
+pesan-terimakasih-->selesai
+pilih-dash-keluar--FALSE-->tampilkan-dash
+kategori-->pilih-kategori
+pilih-kategori-->menu
+menu-->pilih-menu
+pilih-menu-->input-jumlah
+input-jumlah-->output-pesan-menu
+output-pesan-menu-->tampilkan-pilihan-menu
+tampilkan-pilihan-menu-->pilih-menu-1
+pilih-menu-1--TRUE-->tampilkan-dash
+pilih-menu-1--FALSE-->pilih-menu-2
+pilih-menu-2--TRUE-->tampilkan-cart
+pilih-menu-2--FALSE-->pilih-menu-3
+pilih-menu-3--TRUE-->kategori
+pilih-menu-3--FALSE-->tampilkan-dash
+tampilkan-cart-->cart-kosong
+cart-kosong--TRUE-->pesan-cart-kosong
+cart-kosong--FALSE-->pilihan-cart
+pesan-cart-kosong-->pilihan-cart
+pilihan-cart-->pilih-cart-1
+pilih-cart-1--TRUE-->tampilkan-dash
+pilih-cart-1--FALSE-->pilih-cart-2
+pilih-cart-2--TRUE-->kategori
+pilih-cart-2--FALSE-->pilih-cart-3
+pilih-cart-3--TRUE-->checkout
+pilih-cart-3--FALSE-->tampilkan-cart
+checkout-->simpan-history
+simpan-history-->kosongkan-cart
+kosongkan-cart-->pesan-checkout
+pesan-checkout-->tampilkan-dash
+tampilkan-history-->history-kosong
+history-kosong--TRUE-->pesan-history-kosong
+history-kosong--FALSE-->pilihan-history
+pesan-history-kosong-->pilihan-history
+pilihan-history-->pilih-history-1
+pilih-history-1--TRUE-->tampilkan-dash
+pilih-history-1--FALSE-->pilih-history-2
+pilih-history-2--TRUE-->kategori
+pilih-history-2--FALSE-->tampilkan-dash
 
 ```
