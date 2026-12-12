@@ -36,7 +36,7 @@ export async function history() {
       console.log("   Subtotal : Rp " + subtotal);
       console.log("  --------------------------------");
     });
-    console.log("   Amount   : Rp " + transaksi.total);
+    console.log("   Amount   : Rp " + transaksi.amount);
     console.log("   Status   : " + transaksi.status);
     console.log("  ================================");
   });
